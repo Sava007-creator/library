@@ -1,3 +1,7 @@
+import secrets
+
+import art
+from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 from . import models, schemas
 
@@ -29,3 +33,21 @@ def create_autograf_book(db: Session, book: schemas.BookCreate, author_id: int):
     db.commit()
     db.refresh(db_book)
     return db_book
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+def get_user(db: Session, login: art):
+    return db.query(models.User).filter(models.User.login == login).first()
+
+def create_user(db: Session, user: schemas.UserCreate, right: str = 'user'):
+    salf = secrets.token_hex(16)
+
+    hashed_password = pwd_context.hash(user.password + salf)
+
+    db_user = models.User(login=user.login, hashed_password=hashed_password,
+                          salf=salf, right=right)
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user

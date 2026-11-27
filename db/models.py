@@ -18,3 +18,12 @@ class Book(Base):
     author_id = Column(Integer, ForeignKey('author.id'))
     author = relationship('Author', back_populates='books')
 
+
+class User(Base):
+    __tablename__ = 'user'
+
+    id = Column(Integer, primary_key=True, index=True)
+    login = Column(String, unique=True, index=True)
+    hashed_password = Column(String)
+    salf = Column(String)
+    rights = Column(String, default='user')
